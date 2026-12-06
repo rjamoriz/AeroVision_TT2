@@ -1,0 +1,10 @@
+.git
+.venv
+__pycache__
+**/__pycache__
+*.pyc
+*.zip
+*.pdf
+data
+outputs
+.env

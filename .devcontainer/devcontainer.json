@@ -1,0 +1,11 @@
+{
+  "name": "AeroVision TT Python Lab",
+  "build": {"dockerfile": "../Dockerfile", "context": "..", "target": "dev"},
+  "remoteUser": "aero",
+  "updateRemoteUserUID": true,
+  "overrideCommand": true,
+  "forwardPorts": [8765],
+  "portsAttributes": {"8765": {"label": "AeroVision TT", "onAutoForward": "notify"}},
+  "customizations": {"vscode": {"extensions": ["ms-python.python", "ms-python.vscode-pylance", "ms-toolsai.jupyter"], "settings": {"python.defaultInterpreterPath": "/usr/local/bin/python"}}},
+  "postCreateCommand": "python -m unittest discover -s tests -v"
+}

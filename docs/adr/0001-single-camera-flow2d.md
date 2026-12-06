@@ -1,0 +1,5 @@
+# ADR-0001: Sequential monocular acquisition and CPU ideal flow
+
+Accepted for v1.1 development, 5 December 2026.
+
+Context: only one webcam; frontal area and side flow need different orientations. Decision: host browser acquisition, explicit FRONT/SIDE mode, independent calibration per orientation, shared experiment configuration IDs. CPU sparse potential solver in the existing application container, no additional services or GPU. Start with freeze-and-solve; only then benchmark near-real-time updates. Side silhouettes are 2D obstacles, not 3D reconstructions. Alternatives rejected for MVP: drawing decorative lines (not a numerical solution), frontal-view longitudinal streamlines (not identifiable), synchronous stereo (requires extra hardware), LBM or RANS (premature complexity). Consequences: paired data are sequential, real airflow and drag cannot be inferred, and potential flow lacks wake/separation. Agent must preserve original frontal prototype, expose limitations and keep numerical and physical tests separate.
