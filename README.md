@@ -126,3 +126,97 @@ The proposed targets include 20–30 FPS rendering after a solved field, 5 Hz su
 The webcam can directly support projected-area repeatability, clipping and setup-quality checks, frontal shoulder/elbow/head geometry, side torso/hip/helmet/back geometry and a frozen 2D obstacle. It can feed conditional CdA/power calculations and ideal or viscous 2D screening, but it cannot identify a real coefficient, pressure distribution or wake from pixels alone.
 
 The optimization sequence is: measure matched frontal-area repeats, add paired side geometry and numerical screening, validate candidate configurations with repeated field or wind-tunnel CdA estimates, then rank only posture changes that remain safe, comfortable and physiologically sustainable. L2 conditional values and L4 2D simulation values must remain separate from L5 independently validated CdA.
+
+## System architecture
+
+```mermaid
+flowchart TD
+    CAM["One sequential conventional webcam"] --> MODE{"Camera mode"}
+    MODE -->|FRONT| CVF["OpenCV frontal segmentation"]
+    MODE -->|SIDE| CVS["OpenCV side segmentation"]
+
+    CVF --> CALF["Calibration and clipping gates"]
+    CVS --> CALS["Calibration and frozen snapshot"]
+
+    CALF --> AREA["Projected rider+bicycle area"]
+    AREA --> COND["Conditional CdA model"]
+    COND --> POWER["Still-air aerodynamic power"]
+
+    CALS --> MAP["Metric 2D mask mapping"]
+    MAP --> POT["Potential-flow streamlines"]
+    MAP --> PRESS["Ideal pressure coefficient"]
+    POT --> SCREEN["2D position screening"]
+    PRESS --> SCREEN
+
+    SCREEN --> BL["Boundary-layer separation-risk screen"]
+    BL --> LBM["Reduced-Re D2Q9 LBM"]
+    BL --> NS["Independent 2D Navier-Stokes"]
+    LBM --> HYBRID["Numerical uncertainty and 2D diagnostics"]
+    NS --> HYBRID
+
+    SCREEN --> CFD{"Later 3D evidence gate"}
+    CFD -->|Validated| SUR["CFD-trained aerodynamic surrogate"]
+    SUR --> OPT["Constrained position ranking"]
+    FIELD["Independent field or wind-tunnel CdA"] --> OPT
+    COMFORT["Sustainable power, comfort, visibility, safety"] --> OPT
+    HYBRID --> FIELD
+
+    OPT --> DASH["AeroVision TT dashboard"]
+
+    classDef direct fill:#12334d,stroke:#59e4c1,color:#ffffff
+    classDef condition fill:#2d2a55,stroke:#b89cff,color:#ffffff
+    classDef physical fill:#503b26,stroke:#ffd27e,color:#ffffff
+    class CAM,CVF,CVS,CALF,CALS,AREA,MAP direct
+    class COND,POWER,POT,PRESS,SCREEN,BL,LBM,NS,HYBRID,SUR,OPT condition
+    class FIELD,COMFORT physical
+```
+
+This diagram describes implemented, planned and future modules. Only calibrated vision area and conditional assumed-Cd values are available as current frontal metrics. Potential flow, viscous solvers, CFD, surrogate predictions and position recommendations require their separate implementation and validation gates.
+
+## Conceptual SIDE aerodynamic pose
+
+The following is a schematic of a sequential SIDE observation. It shows the type of future streamlines and pose variables, not a measured aerodynamic wake, pressure field or real flow separation.
+
+```mermaid
+flowchart LR
+    WIND["Freestream 38-40 km/h / model input"] --> H1["Upper streamline"]
+    WIND --> H2["Mid-upper streamline"]
+    WIND --> H3["Near-body streamline"]
+    WIND --> H4["Lower streamline"]
+
+    subgraph POSE["Frozen SIDE posture schematic"]
+        direction TB
+        HELMET["Helmet alignment"] --> TORSO["Torso inclination"]
+        TORSO --> SHOULDER["Shoulder / arm position"]
+        SHOULDER --> HIP["Hip angle"]
+        HIP --> LEG["Knee / crank phase"]
+        LEG --> BIKE["Bicycle silhouette"]
+        TORSO --> BACK["Back curvature"]
+        SHOULDER --> ELBOW["Elbow separation"]
+        BIKE --> WHEEL["Wheel geometry"]
+    end
+
+    H1 --> OBSTACLE["Frozen rider+bicycle obstacle"]
+    H2 --> OBSTACLE
+    H3 --> OBSTACLE
+    H4 --> OBSTACLE
+
+    OBSTACLE --> W1["Wake / recirculation region"]
+    OBSTACLE --> C1["Ideal Cp / pressure screen"]
+    OBSTACLE --> B1["Laminar separation-risk screen"]
+
+    W1 -. "2D numerical extension" .-> LBM["Reduced-Re LBM"]
+    C1 -. "Needs contour extraction" .-> CFD["Later 3D CFD evidence"]
+    B1 -. "Laminar hypothesis only" .-> FIELD["Independent CdA validation"]
+
+    classDef freestream fill:#12334d,stroke:#59e4c1,color:#ffffff
+    classDef geometry fill:#2b3540,stroke:#a9bbc6,color:#ffffff
+    classDef numeric fill:#2d2a55,stroke:#b89cff,color:#ffffff
+    classDef physical fill:#503b26,stroke:#ffd27e,color:#ffffff
+    class WIND,H1,H2,H3,H4 freestream
+    class HELMET,TORSO,SHOULDER,HIP,LEG,BIKE,WHEEL,BACK,ELBOW,OBSTACLE geometry
+    class W1,C1,B1,LBM numeric
+    class CFD,FIELD physical
+```
+
+The final aerodynamic recommendation must combine matched frontal-area evidence, frozen SIDE geometry, numerical screening and independent field or wind-tunnel CdA. It must also preserve sustainable power, comfort, visibility, steering and safety.
