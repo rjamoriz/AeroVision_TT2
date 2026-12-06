@@ -129,49 +129,45 @@ The optimization sequence is: measure matched frontal-area repeats, add paired s
 
 ## System architecture
 
+The implementation order shown below follows the attached MVP architecture. Cyan nodes are delivered or partially delivered; violet nodes are planned; orange nodes represent independent validation.
+
 ```mermaid
 flowchart TD
-    CAM["One sequential conventional webcam"] --> MODE{"Camera mode"}
-    MODE -->|FRONT| CVF["OpenCV frontal segmentation"]
-    MODE -->|SIDE| CVS["OpenCV side segmentation"]
+    CAM["HD webcam<br/>Live video acquisition"] --> CAL["Camera calibration<br/>Pixel-to-metric transformation<br/>OpenCV"]
+    CAL --> SEG["Image segmentation<br/>Rider+bicycle mask"]
+    CAL --> POSE["Pose estimation<br/>Biomechanical angles"]
 
-    CVF --> CALF["Calibration and clipping gates"]
-    CVS --> CALS["Calibration and frozen snapshot"]
+    SEG --> MATH["Aerodynamic mathematical engine<br/>Projected area, conditional CdA, power"]
+    POSE -. "Planned" .-> MATH
+    MATH --> DASH["Real-time dashboard<br/>Position comparison, trial export"]
 
-    CALF --> AREA["Projected rider+bicycle area"]
-    AREA --> COND["Conditional CdA model"]
-    COND --> POWER["Still-air aerodynamic power"]
-
-    CALS --> MAP["Metric 2D mask mapping"]
-    MAP --> POT["Potential-flow streamlines"]
-    MAP --> PRESS["Ideal pressure coefficient"]
-    POT --> SCREEN["2D position screening"]
-    PRESS --> SCREEN
-
-    SCREEN --> BL["Boundary-layer separation-risk screen"]
-    BL --> LBM["Reduced-Re D2Q9 LBM"]
-    BL --> NS["Independent 2D Navier-Stokes"]
-    LBM --> HYBRID["Numerical uncertainty and 2D diagnostics"]
-    NS --> HYBRID
-
-    SCREEN --> CFD{"Later 3D evidence gate"}
-    CFD -->|Validated| SUR["CFD-trained aerodynamic surrogate"]
-    SUR --> OPT["Constrained position ranking"]
-    FIELD["Independent field or wind-tunnel CdA"] --> OPT
+    SEG -. "Later 2D/SIDE branch" .-> FLOW["Offline or live potential flow<br/>Streamlines and ideal pressure"]
+    FLOW -. "Later numerical branch" .-> VISC["LBM, Navier-Stokes and boundary layer"]
+    VISC -. "Must remain separate" .-> FIELD["Independent field or wind-tunnel CdA"]
+    FIELD --> OPT["Safe constrained position ranking"]
     COMFORT["Sustainable power, comfort, visibility, safety"] --> OPT
-    HYBRID --> FIELD
+    OPT --> DASH
 
-    OPT --> DASH["AeroVision TT dashboard"]
-
-    classDef direct fill:#12334d,stroke:#59e4c1,color:#ffffff
-    classDef condition fill:#2d2a55,stroke:#b89cff,color:#ffffff
+    classDef delivered fill:#12334d,stroke:#59e4c1,color:#ffffff
+    classDef planned fill:#2d2a55,stroke:#b89cff,color:#ffffff,stroke-dasharray:8 4
     classDef physical fill:#503b26,stroke:#ffd27e,color:#ffffff
-    class CAM,CVF,CVS,CALF,CALS,AREA,MAP direct
-    class COND,POWER,POT,PRESS,SCREEN,BL,LBM,NS,HYBRID,SUR,OPT condition
-    class FIELD,COMFORT physical
+    class CAM,CAL,SEG,MATH,DASH delivered
+    class POSE,FLOW,VISC planned
+    class FIELD,COMFORT,OPT physical
 ```
 
-This diagram describes implemented, planned and future modules. Only calibrated vision area and conditional assumed-Cd values are available as current frontal metrics. Potential flow, viscous solvers, CFD, surrogate predictions and position recommendations require their separate implementation and validation gates.
+### Architecture status against the attached design
+
+| Diagram block | Current status | Evidence / boundary |
+|:--|:--|:--|
+| HD webcam | Implemented | Browser `getUserMedia`, sequential FRONT/SIDE lifecycle and stale-generation invalidation |
+| Camera calibration | Partial | Rigid planar reference scaling is implemented; intrinsic lens calibration and held-out area accuracy remain pending |
+| Image segmentation | Implemented | Fixed trainer-only background subtraction, ROI, component filtering, hole preservation and clipping rejection |
+| Pose estimation | Planned | No body/landmark model is live; side angular features require AV-009/manual validation |
+| Aerodynamic mathematical engine | Partial | Front area and assumed-Cd conditional power are implemented; offline Flow2D, ideal-Cp and Thwaites are reference code, not live cyclist results |
+| Real-time dashboard | Partial | Live frontal metrics and CSV position exports exist; live SIDE streamlines and scientific recommendations are not implemented |
+| LBM/Navier-Stokes/boundary layer | Planned | Reference diagnostics exist; full viscous solvers require separate AV-V gates |
+| Independent field/wind-tunnel CdA | Planned | Required before any actual aerodynamic improvement claim |
 
 ## Conceptual SIDE aerodynamic pose
 
