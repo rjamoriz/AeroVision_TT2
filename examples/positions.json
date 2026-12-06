@@ -1,0 +1,40 @@
+{
+  "race": {
+    "power_w": 185,
+    "distance_km": 180,
+    "recovery_cda": 0.32,
+    "mass": 84,
+    "crr": 0.0045,
+    "temp": 24,
+    "altitude": 50,
+    "humidity": 0.6
+  },
+  "baseline": {
+    "comment": "Reference position with a CdA measured in an outdoor field test (Chung method)",
+    "frontal_area_m2": 0.360,
+    "cda": 0.255
+  },
+  "positions": [
+    {
+      "name": "baseline",
+      "frontal_area_m2": 0.360,
+      "metrics": {"torso_angle": 18, "hip_angle": 50, "shoulder_angle": 92,
+                  "elbow_angle": 100, "knee_extension": 145, "neck_extension": 28}
+    },
+    {
+      "name": "aggressive-low",
+      "frontal_area_m2": 0.335,
+      "metrics": {"torso_angle": 8, "hip_angle": 40, "shoulder_angle": 82,
+                  "elbow_angle": 95, "knee_extension": 145, "neck_extension": 45},
+      "session_csv": "session_aggressive.csv",
+      "power_fraction": 0.96
+    },
+    {
+      "name": "moderate-high-hands",
+      "frontal_area_m2": 0.350,
+      "metrics": {"torso_angle": 14, "hip_angle": 47, "shoulder_angle": 90,
+                  "elbow_angle": 100, "knee_extension": 146, "neck_extension": 30},
+      "session_csv": "session_moderate.csv"
+    }
+  ]
+}
