@@ -51,6 +51,13 @@
 - Explicitly excluded direct pixel-to-CdA, side-mask-to-frontal-area and 2D-force-to-cyclist-CdA inference.
 - Documentation-only revision; no numerical, camera or physical validation gate was changed to passed status.
 
+## GitHub publication and Docker cleanup — 6 December 2026
+- Published repository to `https://github.com/rjamoriz/AeroVision_TT2.git` on `main`.
+- Published commit: `69784d6` — `feat(av-f02): add side mask grid mapping`.
+- Canonical Docker Compose runtime: healthy at `http://127.0.0.1:8765`.
+- Runtime image digest: `sha256:f3fc5a984fc1bd3fde8967b4ae9b5ac88e9bbe0abf74a43741f19fcb415456a0`.
+- Temporary source-mount deployment on port 8766 was removed after verification.
+
 ## AV-F02 frozen SIDE geometry — 6 December 2026
 
 - Implemented only SIDE mask/grid mapping: `aerodynamics/flow2d/mapping.py`, local `/side/map` in `app.py`, and frozen-source/grid controls in `index.html`. Legacy `engine.py`, `/process`, background capture and offline flow/viscous solvers remain intact. No solve, streamlines, pressure, drag or optimization output was introduced.
